@@ -137,6 +137,10 @@ html[data-produit="jour"][data-fond] { --p-doux: #5e5e63; --p-accent: #9a4614; }
 @media (min-width: 721px) {
   .produit__page { width: min(var(--page), 100% - 2 * var(--space-6)); }
 }
+/* Une brique de page posée DANS une section (la ligne de preuves de GreyMatter, 04/10)
+   reprend la largeur de son parent : sinon la gouttière se compte deux fois, le bloc rentre
+   de 24 px de chaque côté et la page gagne un deuxième bord gauche. */
+.produit__page .produit__page { width: auto; margin-inline: 0; }
 .produit p { max-width: var(--mesure); }
 .produit :where(h1, h2, h3) {
   font-family: var(--font-sans);
@@ -156,6 +160,11 @@ html[data-produit="jour"][data-fond] { --p-doux: #5e5e63; --p-accent: #9a4614; }
 /* ---------------- Une section ---------------- */
 .p-section { margin-top: var(--rythme); }
 .p-section__tete { margin-bottom: var(--e-48); }
+/* Deux blocs de texte qui se suivent dans une section sont à 48 px, l'écart que l'en-tête de
+   section pose déjà avant son contenu. Premier jet de GreyMatter (04/10) : chaque brique
+   apportait sa marge ou n'en avait pas, et la page alignait 0, 0 et 102 px entre deux blocs.
+   Les figures gardent leur propre marge (--space-8), comme partout ailleurs sur le site. */
+.produit .p-section > :not(.p-section__tete) + :not(.fig) { margin-top: var(--e-48); }
 .p-surtitre {
   font-family: var(--font-mono);
   font-size: var(--t-legende);

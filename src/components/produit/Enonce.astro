@@ -1,0 +1,27 @@
+---
+/**
+ * Enonce — une seule phrase, posée en grand, puis ce qu'elle veut dire.
+ * La phrase seule serait une maxime ; le paragraphe dessous est obligatoire et dit
+ * concrètement ce qu'elle engage (mission GreyMatter du 04/10, acte VII).
+ */
+interface Props { phrase: string; }
+const { phrase } = Astro.props;
+---
+<section class="enonce produit__page" data-apparait>
+  <p class="enonce__phrase">{phrase}</p>
+  <div class="enonce__texte"><slot /></div>
+</section>
+
+<style>
+  .enonce { padding-top: var(--rythme); }
+  .enonce__phrase {
+    margin: 0; max-width: 18ch;
+    font-size: var(--t-titre1); font-weight: 600; line-height: 1.05; letter-spacing: -0.03em;
+    color: var(--p-texte);
+  }
+  .enonce__texte { margin-top: var(--e-24); max-width: var(--mesure); }
+  .enonce__texte :global(p) { margin: 0 0 var(--e-12); color: var(--p-doux); font-size: var(--t-grand); line-height: 1.45; }
+  /* Au téléphone, 21 px dans 345 px donnait 27 signes par ligne, sous le plancher de 30
+     du contrôle téléphone : le texte d'appui repasse à la taille du corps. */
+  @media (max-width: 720px) { .enonce__texte :global(p) { font-size: var(--t-corps); } }
+</style>

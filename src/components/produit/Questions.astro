@@ -1,0 +1,45 @@
+---
+/**
+ * Questions — la foire aux questions, en <details> natifs : ouvrables au clavier, lisibles
+ * sans JavaScript, et le texte reste dans la page pour les moteurs de recherche.
+ * Les réponses sont du texte court ; un lien éventuel s'écrit dans `lien`, sous la réponse.
+ */
+interface Item { q: string; r: string; lien?: { label: string; url: string }; }
+interface Props { items: Item[]; }
+const { items } = Astro.props;
+---
+<div class="faq" data-apparait>
+  {items.map((it) => (
+    <details class="faq__item">
+      <summary class="faq__q">{it.q}</summary>
+      <p class="faq__r">{it.r}</p>
+      {it.lien && (
+        <a class="faq__lien" href={it.lien.url}
+           {...(it.lien.url.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{it.lien.label}</a>
+      )}
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq { border-top: 1px solid var(--p-filet); max-width: 860px; }
+  .faq__item { border-bottom: 1px solid var(--p-filet); }
+  .faq__q {
+    cursor: pointer; list-style: none;
+    display: flex; justify-content: space-between; gap: var(--e-16);
+    padding: var(--e-20) 0;
+    font-size: var(--t-corps); font-weight: 600; color: var(--p-texte);
+  }
+  .faq__q::-webkit-details-marker { display: none; }
+  .faq__q::after { content: '+'; font-family: var(--font-mono); color: var(--p-doux); flex: none; }
+  .faq__item[open] .faq__q::after { content: '−'; }
+  .faq__q:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 4px; border-radius: 4px; }
+  .faq__r { margin: 0 0 var(--e-20); color: var(--p-doux); font-size: var(--t-petit); line-height: 1.6; max-width: var(--mesure); }
+  /* Le lien vit sur sa propre ligne, haut de 44 px : glissé dans la phrase, il se coupait
+     en deux et tombait à 43 px au téléphone, sous le minimum d'une cible tactile. */
+  .faq__lien {
+    display: inline-flex; align-items: center; min-height: 44px;
+    margin: calc(-1 * var(--e-12)) 0 var(--e-12);
+    color: var(--p-accent); font-size: var(--t-petit);
+  }
+</style>

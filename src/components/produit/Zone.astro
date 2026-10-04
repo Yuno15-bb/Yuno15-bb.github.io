@@ -1,0 +1,41 @@
+---
+/**
+ * Zone — l'étiquette qui dit à quel temps une affirmation est conjuguée.
+ *
+ * Mission GreyMatter du 04/10 : quatre zones qui ne se mélangent jamais.
+ *   today        ce que la version publiée fait aujourd'hui ;
+ *   remediation  ce qui est corrigé sur une branche locale, pas encore publié ;
+ *   direction    ce vers quoi le produit va, non construit ;
+ *   research     une hypothèse, avec le test qui la ferait tomber.
+ * La zone ne se lit pas qu'à la couleur : la pastille change aussi de forme (pleine,
+ * moitié, tirets, pointillés) et le libellé est toujours écrit en toutes lettres.
+ */
+export type ZoneKind = 'today' | 'remediation' | 'direction' | 'research';
+interface Props { kind: ZoneKind; label: string; }
+const { kind, label } = Astro.props;
+---
+<p class:list={['zone', `zone--${kind}`]}><span class="zone__point" aria-hidden="true"></span>{label}</p>
+
+<style>
+  .zone {
+    display: inline-flex; align-items: center; gap: var(--e-8);
+    margin: 0 0 var(--e-12);
+    padding: var(--e-2) var(--e-12);
+    border: 1px solid var(--p-filet-fort);
+    border-radius: 999px;
+    font-family: var(--font-mono); font-size: var(--t-legende); letter-spacing: 0.04em;
+    color: var(--p-texte);
+    max-width: none;
+  }
+  .zone__point {
+    width: 8px; height: 8px; border-radius: 50%;
+    border: 1.5px solid var(--p-accent);
+    flex: none;
+  }
+  .zone--today .zone__point { background: var(--p-accent); }
+  .zone--remediation .zone__point { background: linear-gradient(90deg, var(--p-accent) 50%, transparent 50%); }
+  .zone--direction { border-style: dashed; }
+  .zone--direction .zone__point { border-style: dashed; }
+  .zone--research { border-style: dotted; color: var(--p-doux); }
+  .zone--research .zone__point { border-style: dotted; border-color: var(--p-doux); }
+</style>

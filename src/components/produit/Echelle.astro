@@ -1,0 +1,114 @@
+---
+/**
+ * Echelle — une suite ordonnée de mots, et ce qui les sépare.
+ *
+ * Deux usages sur la page GreyMatter (04/10) :
+ *   · une ligne de mots courts et leur séparateur (« > » pour une priorité, « ≠ » pour
+ *     des étapes qu'on ne doit pas confondre) — sans description ;
+ *   · une liste d'étapes décrites (le chemin OneMemory), avec, si besoin, une COUPURE :
+ *     le trait qui dit « aujourd'hui s'arrête ici ». Ce qui est sous le trait n'est pas
+ *     construit, et le trait est écrit, pas seulement dessiné.
+ * La liste est une <ol> : l'ordre fait partie du sens, un lecteur d'écran l'annonce.
+ */
+import Zone, { type ZoneKind } from './Zone.astro';
+interface Etape { t: string; d?: string; zone?: { kind: ZoneKind; label: string }; }
+interface Props {
+  etapes: Etape[];
+  /** Séparateur affiché entre deux mots d'une ligne. `separateurLu` est ce qu'entend un lecteur d'écran. */
+  separateur?: string;
+  separateurLu?: string;
+  /** Trait posé APRÈS l'étape d'index `apres` (base 0), avec son libellé. */
+  coupure?: { apres: number; label: string };
+  legende?: string;
+}
+const { etapes, separateur = '>', separateurLu, coupure, legende } = Astro.props;
+const decrite = etapes.some((e) => e.d);
+---
+<figure class:list={['ech', decrite ? 'ech--liste' : 'ech--ligne']} data-apparait>
+  <ol class="ech__etapes">
+    {etapes.map((e, i) => (
+      <>
+        <li class="ech__etape">
+          {decrite && <span class="ech__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>}
+          <span class="ech__t">{e.t}</span>
+          {e.d && <span class="ech__d">{e.d}</span>}
+          {e.zone && <span class="ech__zone"><Zone kind={e.zone.kind} label={e.zone.label} /></span>}
+          {!decrite && i < etapes.length - 1 && (
+            <>
+              <span class="ech__sep" aria-hidden="true">{separateur}</span>
+              {separateurLu && <span class="sr-only">{separateurLu}</span>}
+            </>
+          )}
+        </li>
+        {coupure && coupure.apres === i && (
+          <li class="ech__coupure"><span>{coupure.label}</span></li>
+        )}
+      </>
+    ))}
+  </ol>
+  {legende && <figcaption class="ech__legende">{legende}</figcaption>}
+</figure>
+
+<style>
+  .ech { margin: 0; }
+  .ech__etapes { list-style: none; margin: 0; padding: 0; }
+
+  /* --- Une ligne de mots --- */
+  .ech--ligne .ech__etapes {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    gap: var(--e-12) var(--e-16);
+  }
+  .ech--ligne .ech__etape { display: inline-flex; align-items: baseline; gap: var(--e-16); }
+  .ech--ligne .ech__t {
+    font-family: var(--font-mono); font-size: var(--t-grand); font-weight: 600;
+    letter-spacing: 0.02em; color: var(--p-texte);
+  }
+  /* Le premier mot porte l'accent : c'est lui qui passe avant tous les autres. */
+  .ech--ligne .ech__etape:first-child .ech__t { color: var(--p-accent); }
+  .ech__sep { font-family: var(--font-mono); font-size: var(--t-grand); color: var(--p-doux); }
+
+  /* --- Une liste d'étapes décrites --- */
+  /* Les colonnes sont posées sur la liste et partagées par chaque étape (subgrid). Premier
+     jet du 04/10 : chaque étape avait sa propre grille, la colonne d'étiquette changeait de
+     largeur d'une ligne à l'autre, et les descriptions partaient de trois bords différents
+     (332, 381 et 402 px à 1440). */
+  .ech--liste .ech__etapes {
+    display: grid;
+    grid-template-columns: var(--e-32) max-content minmax(0, 1fr) max-content;
+    column-gap: var(--e-16);
+  }
+  .ech--liste .ech__etape {
+    display: grid; grid-column: 1 / -1; grid-template-columns: subgrid;
+    align-items: baseline;
+    padding: var(--e-16) 0;
+    border-top: 1px solid var(--p-filet);
+  }
+  .ech--liste .ech__coupure { grid-column: 1 / -1; }
+  .ech__n { font-family: var(--font-mono); font-size: var(--t-legende); color: var(--p-doux); }
+  .ech--liste .ech__t {
+    font-family: var(--font-mono); font-size: var(--t-petit); font-weight: 600;
+    letter-spacing: 0.06em; color: var(--p-texte);
+  }
+  .ech__d { color: var(--p-doux); font-size: var(--t-petit); line-height: 1.5; }
+  .ech__zone :global(.zone) { margin: 0; }
+  .ech__coupure {
+    display: flex; align-items: center; gap: var(--e-16);
+    padding: var(--e-16) 0;
+    font-family: var(--font-mono); font-size: var(--t-legende); letter-spacing: 0.08em;
+    color: var(--p-accent);
+  }
+  .ech__coupure::before, .ech__coupure::after {
+    content: ''; flex: 1; border-top: 2px solid var(--p-accent);
+  }
+  .ech__coupure + .ech__etape { border-top: 0; }
+  /* Sous le trait, rien n'est construit : les étapes s'effacent d'un cran. */
+  .ech__coupure ~ .ech__etape .ech__t { color: var(--p-doux); }
+  .ech__legende { margin: var(--e-16) 0 0; font-size: var(--t-petit); color: var(--p-doux); max-width: var(--mesure); }
+
+  @media (max-width: 760px) {
+    .ech--liste .ech__etapes { grid-template-columns: var(--e-32) minmax(0, 1fr); column-gap: var(--e-12); }
+    .ech--liste .ech__etape { row-gap: var(--e-4); }
+    .ech--liste .ech__d, .ech--liste .ech__zone { grid-column: 2; }
+    .ech--ligne .ech__t, .ech__sep { font-size: var(--t-corps); }
+  }
+</style>

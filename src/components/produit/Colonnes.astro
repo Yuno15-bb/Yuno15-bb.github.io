@@ -1,0 +1,40 @@
+---
+/**
+ * Colonnes — deux ou trois listes côte à côte, chacune sous son étiquette de zone.
+ * Sert à poser une frontière : « publié aujourd'hui » à gauche, « pas encore » à droite.
+ * Chaque colonne garde son titre écrit : la frontière ne repose jamais sur la couleur.
+ */
+import Zone, { type ZoneKind } from './Zone.astro';
+interface Colonne { titre: string; zone?: { kind: ZoneKind; label: string }; items: string[]; }
+interface Props { colonnes: Colonne[]; }
+const { colonnes } = Astro.props;
+---
+<div class="cols" style={`--n:${colonnes.length}`} data-apparait>
+  {colonnes.map((c) => (
+    <section class:list={['cols__col', c.zone && `cols__col--${c.zone.kind}`]}>
+      {c.zone && <Zone kind={c.zone.kind} label={c.zone.label} />}
+      <h3 class="cols__titre">{c.titre}</h3>
+      <ul class="cols__liste">
+        {c.items.map((it) => <li>{it}</li>)}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .cols {
+    display: grid; gap: var(--e-16);
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+  .cols__col {
+    padding: var(--e-24);
+    background: var(--p-surface);
+    border: 1px solid var(--p-filet);
+    border-radius: var(--arrondi);
+  }
+  .cols__col--direction, .cols__col--research { background: transparent; border-style: dashed; border-color: var(--p-filet-fort); }
+  .cols__titre { font-size: var(--t-grand); line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 var(--e-16); }
+  .cols__liste { margin: 0; padding: 0 0 0 var(--e-16); display: grid; gap: var(--e-8); }
+  .cols__liste li { color: var(--p-doux); font-size: var(--t-petit); line-height: 1.5; }
+  @media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+</style>

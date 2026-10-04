@@ -14,6 +14,7 @@ export const LOGOS = {
   'Python': 'python',
   'Bash': 'gnubash',
   'Electron': 'electron',
+  'Swift': 'swift',
   'WebGL': 'webgl',
   'GitHub Actions': 'githubactions',
   'Apache 2.0': 'apache',

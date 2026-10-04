@@ -1,0 +1,105 @@
+---
+/**
+ * Continuite — le schéma de la direction : l'utilisateur au centre, les fonctions autour,
+ * les agents au-dessus, interchangeables.
+ *
+ * C'est un schéma de DIRECTION, pas d'architecture livrée (mission du 04/10, acte VI) :
+ * chaque fonction porte sa propre étiquette de zone, écrite en toutes lettres, et ce qui
+ * n'est pas construit a un bord en tirets. Construit en HTML, pas en image : il se lit au
+ * lecteur d'écran dans l'ordre centre → fonctions → agents, et se replie en colonne.
+ */
+import Zone, { type ZoneKind } from './Zone.astro';
+type Aire = 'brain' | 'state' | 'library' | 'runtime' | 'legacy';
+interface Fonction { aire: Aire; nom: string; texte: string; zone: { kind: ZoneKind; label: string }; }
+interface Props {
+  centre: { titre: string; texte: string };
+  agentsTitre: string;
+  agents: { nom: string; zone: { kind: ZoneKind; label: string } }[];
+  fonctions: Fonction[];
+  legende?: string;
+}
+const { centre, agentsTitre, agents, fonctions, legende } = Astro.props;
+---
+<figure class="cont" data-apparait>
+  <div class="cont__grille">
+    <div class="cont__centre">
+      <p class="cont__centre-titre">{centre.titre}</p>
+      <p class="cont__centre-texte">{centre.texte}</p>
+    </div>
+    {fonctions.map((f) => (
+      <section class:list={['cont__f', `cont__f--${f.zone.kind}`]} style={`grid-area:${f.aire}`}>
+        <h3 class="cont__nom">{f.nom}</h3>
+        <p class="cont__texte">{f.texte}</p>
+        <Zone kind={f.zone.kind} label={f.zone.label} />
+      </section>
+    ))}
+    <section class="cont__agents">
+      <h3 class="cont__agents-titre">{agentsTitre}</h3>
+      <ul class="cont__agents-liste">
+        {agents.map((a) => (
+          <li class:list={['cont__agent', `cont__agent--${a.zone.kind}`]}>
+            <span>{a.nom}</span>
+            <Zone kind={a.zone.kind} label={a.zone.label} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+  {legende && <figcaption class="cont__legende">{legende}</figcaption>}
+</figure>
+
+<style>
+  .cont { margin: 0; }
+  .cont__grille {
+    display: grid; gap: var(--e-16);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "agents agents agents"
+      "brain centre library"
+      "state centre runtime"
+      "legacy legacy legacy";
+  }
+  .cont__centre {
+    grid-area: centre;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; gap: var(--e-8);
+    padding: var(--e-32) var(--e-24);
+    border: 2px solid var(--p-accent);
+    border-radius: var(--arrondi);
+    background: var(--p-surface);
+  }
+  .cont__centre-titre { margin: 0; font-size: var(--t-titre3); font-weight: 600; letter-spacing: -0.02em; color: var(--p-texte); }
+  .cont__centre-texte { margin: 0; font-size: var(--t-petit); color: var(--p-doux); max-width: 28ch; }
+
+  .cont__f {
+    padding: var(--e-20);
+    background: var(--p-surface);
+    border: 1px solid var(--p-filet);
+    border-radius: var(--arrondi);
+    display: flex; flex-direction: column; gap: var(--e-8); align-items: flex-start;
+  }
+  .cont__f--direction, .cont__f--research { background: transparent; border: 1px dashed var(--p-filet-fort); }
+  .cont__nom { margin: 0; font-family: var(--font-mono); font-size: var(--t-petit); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-texte); }
+  .cont__texte { margin: 0; font-size: var(--t-petit); line-height: 1.5; color: var(--p-doux); }
+  .cont__f :global(.zone), .cont__agent :global(.zone) { margin: var(--e-4) 0 0; }
+
+  .cont__agents {
+    grid-area: agents;
+    padding: var(--e-16) var(--e-20);
+    border: 1px solid var(--p-filet);
+    border-radius: var(--arrondi);
+  }
+  .cont__agents-titre { margin: 0 0 var(--e-12); font-size: var(--t-legende); font-family: var(--font-mono); letter-spacing: 0.06em; color: var(--p-doux); font-weight: 400; }
+  .cont__agents-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-12); }
+  .cont__agent { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-4); font-size: var(--t-corps); font-weight: 600; color: var(--p-texte); }
+  .cont__agent--direction > span { color: var(--p-doux); }
+  .cont__legende { margin: var(--e-16) 0 0; font-size: var(--t-petit); color: var(--p-doux); max-width: var(--mesure); }
+
+  @media (max-width: 860px) {
+    .cont__grille {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "centre" "brain" "state" "library" "runtime" "legacy" "agents";
+    }
+    .cont__agents-liste { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

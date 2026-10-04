@@ -35,6 +35,9 @@ const { items } = Astro.props;
   /* Une ligne par version (« Publiée (1.28) : … » puis « V2 bientôt : … ») : laissées au retour
      à la ligne libre, les deux se coupaient au milieu d'une phrase dans une carte de 290 px. */
   .capa__badge span { display: block; }
+  /* Quatre cartes (les quatre piliers de GreyMatter, 04/10) : sur trois colonnes, la quatrième
+     restait seule sur sa ligne. Deux par ligne, en grand écran seulement. */
+  @media (min-width: 1001px) { .capa:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 1000px) { .capa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px)  { .capa { grid-template-columns: minmax(0, 1fr); } }
 </style>

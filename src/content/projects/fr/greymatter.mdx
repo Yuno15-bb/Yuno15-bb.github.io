@@ -1,12 +1,12 @@
 ---
 titre: "GreyMatter"
-pitch: "Une mémoire persistante pour agents en ligne de commande : un moteur installable, tenu séparé des notes, qui cherche ses mises à jour à chaque session. Publié en open source."
+pitch: "Une mémoire long terme d'une session et d'un projet à l'autre : vos décisions, vos méthodes et vos erreurs, gardées en notes sur votre disque et retrouvées quand vous en avez besoin. Fonctionne aujourd'hui avec Claude Code. Open source, Apache 2.0."
 audience: ["business"]
 contexte: "Projet personnel · open source"
 role: "Conception, architecture, extraction, publication"
-stack: ["Python", "Bash", "Electron", "WebGL", "GitHub Actions", "Apache 2.0"]
+stack: ["Python", "Bash", "Swift", "WebGL", "GitHub Actions", "Apache 2.0"]
 annee: 2026
-resultat: "53 versions publiées sous Apache 2.0, installable en une commande — et un contrôle de fuite qui a le droit de bloquer toute publication."
+resultat: "54 versions publiées sous Apache 2.0 ; la v2.2.0 est sortie le 30 septembre 2026. Le travail de fiabilité marqué « en remédiation » vit sur une branche locale et n'est pas encore publié."
 cover: "/projects/gmtr-principes-mac-25-09.webp"
 coverEntier: true
 featured: false
@@ -15,12 +15,18 @@ gabarit: produit
 ton: nuit
 ---
 
+
 import Ouverture from '../../../components/produit/Ouverture.astro';
 import Preuves from '../../../components/produit/Preuves.astro';
 import Section from '../../../components/produit/Section.astro';
 import Moment from '../../../components/produit/Moment.astro';
 import Capacites from '../../../components/produit/Capacites.astro';
-import AvantApres from '../../../components/produit/AvantApres.astro';
+import Echelle from '../../../components/produit/Echelle.astro';
+import Colonnes from '../../../components/produit/Colonnes.astro';
+import Continuite from '../../../components/produit/Continuite.astro';
+import Enonce from '../../../components/produit/Enonce.astro';
+import Emplacement from '../../../components/produit/Emplacement.astro';
+import Questions from '../../../components/produit/Questions.astro';
 import Installer from '../../../components/produit/Installer.astro';
 import Fabrication from '../../../components/produit/Fabrication.astro';
 import Figure from '../../../components/Figure.astro';
@@ -29,107 +35,259 @@ import MacBureau from '../../../components/figures/MacBureau.astro';
 import Apercu from '../../../components/figures/Apercu.astro';
 
 export const depot = 'https://github.com/Yuno15-bb/GreyMatter-engine';
+export const today = { kind: 'today', label: "Aujourd'hui · v2.2.0" };
+export const remediation = { kind: 'remediation', label: 'En remédiation · branche locale, non publiée' };
+export const direction = { kind: 'direction', label: 'Direction · pas encore construit' };
+export const research = { kind: 'research', label: 'Recherche · hypothèse' };
 
+{/* Même ossature que la page anglaise : voir son en-tête pour le rôle de chaque acte. */}
 <Ouverture
-  logo={{ src: '/projects/gmtr-icone-22-09.png', alt: "Icône de l'app GreyMatter" }}
-  annonce="V2 disponible"
-  reperes={['Open source', 'macOS']}
-  titre="Une mémoire persistante pour agents CLI."
-  chapo="GreyMatter transforme chaque session en notes Markdown reliées et versionnées avec git, que votre agent retrouve d'une session à l'autre. Construit sur et pour Claude Code, il fonctionne aussi dans l'environnement d'autres agents, à la demande."
+  logo={{ src: '/projects/gmtr-icone-22-09.png', alt: "Icône de l'application GreyMatter" }}
+  annonce="Infrastructure de mémoire long terme"
+  reperes={['GreyMatter v2.2.0', 'macOS']}
+  titre="Retrouvez ce que vous avez déjà décidé, appris ou essayé."
+  chapo="GreyMatter garde vos décisions, vos méthodes, vos erreurs et votre expérience en notes sur votre propre disque, pour qu'on les retrouve depuis une session suivante ou un autre projet. Il fonctionne aujourd'hui avec Claude Code, et se construit vers une mémoire qui reste la vôtre, quel que soit le modèle."
   actions={[
-    { label: 'Voir sur GitHub', url: depot, plein: true },
-    { label: 'Installer', url: '#installer' },
+    { label: 'Voir comment ça marche', url: '#how', plein: true },
+    { label: 'Voir sur GitHub', url: depot },
+    { label: 'Lire la documentation technique', url: `${depot}/tree/main/docs` },
   ]}
   pile={frontmatter.stack}
   pileTitre="Stack"
-  legende="La carte : chaque point est une note, classée par région. Cliquez une région pour la déplier, une note pour lire son texte et ses liens. Démo filmée sur un dépôt de démonstration à densité réelle, en anglais, sans aucun nom."
+  legende="Un vrai enregistrement, pas une maquette : l'application de la carte sur un dépôt de test de 792 notes inventées. Chaque point est une note ; une note survolée allume ses liens."
 >
   <MacBureau
-    src="/projects/gmtr-carte-28-09.mp4"
-    poster="/projects/gmtr-carte-28-09.webp"
-    description="Un MacBook Pro, la nuit : un lac sous les étoiles, la barre de menus en haut. Une petite fenêtre en verre assemble le logo GMTR, puis demande un code d'accès. La carte s'ouvre : 792 notes en 21 régions, chacune un amas avec son nombre de notes. On entre dans principles, qui se déplie en sphère ; on survole deux notes, leur aperçu s'affiche à droite. Une recherche sur « cache » liste ses notes, et l'une s'ouvre. Un clic sur le logo ramène à la carte entière ; on entre dans field-app et on ouvre une note. Nouveau retour, puis la vue GRAPH range les notes en volume selon leur sens : le nuage tourne, on s'approche, et une note survolée allume ses liens. En bas, en permanence : les régions par taille, le journal de ce qui est lu et écrit, et le code en cours."
+    src="/projects/gmtr-graphe-boucle-04-10.mp4"
+    poster="/projects/gmtr-graphe-boucle-04-10.webp"
+    description="La fenêtre de la carte GreyMatter sur un Mac, la nuit. La vue GRAPH répartit 792 notes de test en volume, groupées par région, comme memory-engine, field-app ou principles. Le nuage tourne lentement et une note survolée allume ses liens. En bas : les régions par taille, le journal de ce qui est lu et écrit, et le code en train de s'écrire. Dix secondes, en boucle, sans son."
   />
 </Ouverture>
 
-<Preuves items={[
-  { valeur: '53 versions', sens: 'publiées sous licence Apache 2.0, sur un dépôt public.' },
-  { valeur: '2,4 ms', sens: 'pour une recherche sur mille notes, sur un banc synthétique.' },
-  { valeur: '100 % local', sens: 'aucun compte, aucun serveur : des fichiers sur votre machine.' },
-  { valeur: '21 marqueurs', sens: 'de fuite vérifiés avant chaque publication. Un seul positif la bloque.' },
+<Preuves large items={[
+  { valeur: 'v2.2.0', sens: 'la version publique actuelle, 30 septembre 2026, open source sous licence Apache 2.0.' },
+  { valeur: '54 versions', sens: 'publiées sur le dépôt public.' },
+  { valeur: 'Markdown + git', sens: 'vos notes sont de simples fichiers sur votre disque, avec tout leur historique.' },
+  { valeur: '2,4 ms', sens: 'par recherche sur 1 000 notes, sur un banc synthétique (27 septembre).' },
 ]} />
 
 <Section
-  surtitre="Interfaces"
-  titre="Deux vues sur votre mémoire."
-  chapo="Tout le reste, ce sont des fichiers Markdown : vous les lisez, les corrigez et les versionnez comme du code."
+  surtitre="Le problème"
+  titre="Une nouvelle session ne reprend pas ce que la précédente a appris."
+  chapo="Vos règles et vos fichiers sont toujours là. Ce qui a été décidé, essayé et appris en chemin, non, sauf si quelqu'un l'écrit."
 >
-  <Moment surtitre="Lancement" titre="La carte se reconstruit depuis vos fichiers.">
-    <p slot="texte">Le logo s'assemble pendant la lecture des notes. La carte est recalculée à chaque lancement, elle reflète toujours l'état réel du dépôt.</p>
-    <MacBureau
-      src="/projects/gmtr-ouverture-24-09.mp4"
-      poster="/projects/gmtr-ouverture-24-09.webp"
-      description="Le bureau d'un Mac au coucher du soleil. Une petite fenêtre en verre apparaît au milieu ; trois barres blanches s'y empilent puis se changent en logo GMTR, et une barre de chargement se remplit dessous."
-    />
-  </Moment>
-  <Moment surtitre="Barre de menus" titre="Suivez vos agents en direct." badge="V2.2 · bientôt">
-    <p slot="texte">Deux vraies sessions Claude Code, la pastille au-dessus. Ce que la première apprend, Narcissus le range en note ; la seconde le retrouve avant que Claude réponde. Chaque agent s'affiche sous la pastille, dans sa couleur. Au repos, elle consomme 4 % d'un cœur CPU.</p>
+  <Capacites items={[
+    { titre: 'Lundi', texte: 'Votre agent et vous trouvez pourquoi le cache casse, et décidez comment le réparer. Ça prend une heure, et la réponse est bonne.' },
+    { titre: 'Jeudi', texte: 'Nouvelle session. Vous réexpliquez le cache et la décision avant de pouvoir avancer.' },
+    { titre: 'Le mois prochain', texte: "Un autre projet bute sur le même problème. La réponse existe, dans une vieille session que personne ne rouvrira : le travail est fait deux fois." },
+  ]} />
+</Section>
+
+<Section
+  surtitre="À quoi ça sert"
+  titre="Garder, retrouver, réutiliser."
+  chapo="Décisions, méthodes, erreurs, expériences, connaissances accumulées : gardées dans le temps. Trois objectifs en découlent, pas des gains mesurés."
+>
+  <Echelle
+    etapes={[{ t: 'GARDER' }, { t: 'RETROUVER' }, { t: 'RÉUTILISER' }]}
+    separateur="→"
+    separateurLu="puis"
+  />
+  <Capacites items={[
+    { titre: 'Moins de recontextualisation', texte: 'Ne pas reconstruire tout le contexte d’un travail déjà fait.' },
+    { titre: 'Moins de répétition', texte: 'Ne pas refaire pour rien un raisonnement, une recherche, une décision ou une exploration déjà menés.' },
+    { titre: "L'expérience passée, quand elle sert", texte: "Retrouver une expérience passée quand elle compte pour le travail en cours." },
+  ]} />
+</Section>
+
+<Section
+  id="how"
+  zone={today}
+  surtitre="Comment ça marche aujourd'hui"
+  titre="Aujourd'hui, il fonctionne avec Claude Code."
+  chapo="GreyMatter peut transformer ce qui mérite d'être gardé d'une session Claude Code en notes Markdown reliées, versionnées avec git sur votre disque."
+>
+  <Moment surtitre="Barre de menus · dans la v2.2.0" titre="Une note passe d'une session à la suivante.">
+    <p slot="texte">Deux vraies sessions Claude Code, avec la pastille au-dessus. Ce que la première session découvre est distillé en note et classé ; la seconde la récupère avant que Claude réponde. Chaque agent s'allume sous la pastille dans sa couleur.</p>
+    <p slot="texte">Filmé avec le rappel automatique allumé (<code>BRAIN_RECALL_AUTO=1</code>). Par défaut, le rappel attend que vous le demandiez : <code>?brain</code>, <code>brain recall</code>, ou « cherche dans la mémoire ».</p>
     <Apercu
       src="/projects/gmtr-pastille-29-09.mp4"
       poster="/projects/gmtr-pastille-29-09.webp"
       largeur={1920}
       hauteur={1080}
-      description="Un Mac, la nuit : une session Claude Code dans un grand terminal, et la pastille GreyMatter ouverte dans la barre de menus au-dessus. La première session apprend un fait sur le code de la boutique, puis se ferme ; Narcissus en fait une note et la range. La seconde session demande ce qu'on sait des prix du panier et reçoit la note avant que Claude réponde. Sulaco vérifie les liens de la note, puis Torrens enregistre le tout dans git ; la bille et les étapes sous la pastille changent de couleur avec chaque agent. Une légende en bas dit ce qui se passe. Accéléré ×1,5, données de test."
+      description="Un Mac la nuit : une session Claude Code dans un grand terminal, et la pastille GreyMatter ouverte dans la barre de menus au-dessus. La première session apprend un fait sur le code d'une boutique d'exemple, puis se ferme ; Narcissus en fait une note et la classe. La seconde session pose une question sur les prix du panier et la note revient avant que Claude réponde, parce que le rappel automatique était allumé pour ce tournage ; par défaut, il attend qu'on le demande. Sulaco vérifie les liens de la note, puis Torrens enregistre tout dans git ; les étapes sous la pastille changent de couleur avec chaque agent. Accéléré ×1,5, données de test."
     />
   </Moment>
-</Section>
-
-<Section
-  surtitre="Fonctionnalités"
-  titre="Ne réexpliquez plus rien à votre agent."
-  chapo="Claude Code repart de zéro à chaque session. GreyMatter garde ce qui a été appris et le rend disponible dans tous vos projets."
->
   <Capacites items={[
-    { titre: 'Distillation', texte: 'En fin de session, le transcript est découpé en notes : un fait par note, avec sa source et son niveau de certitude.' },
-    { titre: 'Recherche à la demande', texte: "Un mot-clé, une phrase ou brain recall : les notes pertinentes arrivent dans le contexte. Rien n'y entre sans avoir été demandé." },
-    { titre: 'Notes liées entre projets', texte: "Une leçon apprise sur un projet est disponible dans tous les autres. Plus le dépôt grossit, plus les réponses sont précises." },
-    { titre: 'Quatre agents, huit missions', texte: "Distiller, ranger, contester, relier, archiver, réparer, surveiller la machine, synthétiser. Chaque agent n'a le droit d'écrire que dans sa zone." },
-    { titre: 'Revue de fraîcheur', texte: "Une note jamais revérifiée entre dans une file de relecture, datée par l'historique git." },
-    { titre: 'Mises à jour avec retour arrière', texte: "Chaque session cherche une nouvelle version, et votre agent vous demande avant de l'installer. brain update --rollback revient à la précédente. Vos notes ne sont jamais modifiées." },
+    { titre: 'Distillation en fin de session', texte: "Quand une session se ferme, son transcript est archivé. Si elle a compté 20 messages ou plus, un distillateur garde ce qui mérite de l'être : de nouvelles notes, un fait chacune, avec leur source et un niveau de certitude, ou des mises à jour de notes existantes." },
+    { titre: 'Rappel sur demande', texte: "Tapez ?brain, brain recall ou « cherche dans la mémoire » : deux ou trois notes utiles sont signalées dans le contexte. Par défaut, aucune note n'entre si vous ne le demandez pas ; une session s'ouvre avec au plus quatre points de reprise trouvés dans vos notes." },
+    { titre: 'Une mémoire pour tous les projets', texte: "Les notes vivent dans un dépôt de mémoire partagé : une mémoire passée utile peut donc être retrouvée depuis un autre projet. Les liens entre notes se suivent à la main." },
+    { titre: 'Quatre agents, huit missions', texte: 'Distiller, classer, contester, relier, archiver, réparer, surveiller la machine, synthétiser : quatre agents se partagent ces huit tâches.' },
+    { titre: 'Revue de fraîcheur', texte: "Une note jamais revérifiée entre dans une file de revue, datée d'après l'historique git." },
+    { titre: 'Des mises à jour qui demandent', texte: "Chaque session cherche une nouvelle version du moteur et votre agent demande avant de l'installer. brain update --rollback revient à la précédente." },
   ]} />
-</Section>
-
-<Section
-  surtitre="Architecture"
-  titre="Branché sur les hooks de Claude Code."
-  chapo="Aucun compte, aucun service distant : chaque étape se déclenche sur un événement de la session."
->
   <Figure>
     <Flow etapes={[
-      { t: 'Le dépôt', d: 'Des fichiers Markdown versionnés avec git : notes, carte, état.' },
-      { t: 'À la demande', d: 'Une recherche lexicale sélectionne les notes pertinentes et les injecte dans la conversation.' },
-      { t: 'Pendant la session', d: 'Chaque fichier lu ou écrit est journalisé.' },
-      { t: 'Fin de session', d: 'Le transcript est archivé, distillé en notes, puis classé. Un agent de maintenance ne démarre que si son capteur dépasse un seuil, un seul par passage.', porte: true },
+      { t: 'Vos notes', d: 'Des fichiers Markdown versionnés avec git, dans leur propre dossier, à part du moteur.' },
+      { t: 'Sur demande', d: 'Une recherche lexicale choisit deux ou trois notes utiles, de n’importe quel projet, et les signale dans la conversation.' },
+      { t: 'Pendant la session', d: 'Chaque fichier lu ou écrit est noté.' },
+      { t: 'Fin de session', d: "Le transcript est archivé. Ce qui mérite d'être gardé est distillé en notes par la propre ligne de commande de Claude Code, classé, puis enregistré dans git.", porte: true },
     ]} />
   </Figure>
 </Section>
 
 <Section
-  surtitre="Décisions produit"
-  titre="Deux fonctionnalités revues après mesure."
-  chapo="Si une fonctionnalité ne sert pas, elle est retirée, même quand c'était l'idée de départ."
+  surtitre="Ce sur quoi le projet travaille"
+  titre="Durabilité, provenance, recherche, sélection du contexte."
+  chapo="Le travail en cours porte sur quatre choses. Chacune dit où elle en est."
 >
-  <AvantApres
-    libelles={{ avant: 'Avant', apres: 'Après' }}
-    items={[
-      { titre: 'Injection automatique', avant: '4 %', avantSens: "des notes injectées d'office étaient réellement ouvertes : 139 sur 3 256, en 30 jours.", apres: 'Sur demande', apresSens: "Les notes arrivent toujours, quand on les demande : avec elles, l'agent réussissait 10 questions de test sur 10. Un réglage remet l'envoi d'office." },
-      { titre: 'Pastille au repos', avant: '28 % + 29 %', avantSens: "d'un cœur CPU : la pastille, puis le processus macOS qui dessine l'écran. Chaque image était payée deux fois.", apres: '4 % + 20 %', apresSens: "Chaque zone s'anime à la cadence de ce qui bouge réellement, et rien n'est rendu quand la fenêtre est cachée." },
+  <Capacites items={[
+    { titre: 'Durabilité', texte: "Rien de ce qui a été capturé ne doit se perdre : ni dans un plantage, ni dans une mise à jour, ni dans une désinstallation.", badge: 'En cours de durcissement · branche locale, plus bas' },
+    { titre: 'Provenance', texte: "Chaque nouvelle note doit dire de quelle session elle vient, avec un extrait. Les anciennes ne sont pas réécrites : toutes ne le font pas.", badge: "Aujourd'hui, pour les nouvelles notes" },
+    { titre: 'Recherche', texte: "Les bonnes notes reviennent quand vous le demandez, depuis n'importe quel projet.", badge: "Aujourd'hui · mesuré plus bas" },
+    { titre: 'Sélection du contexte', texte: "Ce qui entre dans le contexte de l'agent, et quand. Les notes proposées d'elles-mêmes étaient rarement ouvertes : le rappel attend donc qu'on le demande.", badge: "Aujourd'hui sur demande · le reste est de la recherche" },
+  ]} />
+</Section>
+
+<Section
+  surtitre="La durabilité avant l'intelligence"
+  titre="D'abord, rien ne se perd."
+  chapo="Une mémoire qui perd une session sans prévenir est pire qu'aucune mémoire, parce qu'on lui fait confiance. L'ordre du travail est donc fixé : chaque étape attend que la précédente tienne."
+>
+  <Echelle
+    etapes={[{ t: 'DURABILITÉ' }, { t: 'ÉTAT VÉRIDIQUE' }, { t: 'RECHERCHE' }, { t: 'INTELLIGENCE' }, { t: 'MAGIE' }]}
+    separateur=">"
+    separateurLu="passe avant"
+  />
+  <Colonnes colonnes={[
+    { titre: 'Publié', zone: today, items: [
+      'Le moteur et les notes vivent dans des dossiers séparés.',
+      "Les mises à jour demandent avant de s'installer. La v2.2.0 a un mécanisme de mise à jour et de retour en arrière ; le durcissement du cycle de vie reste sur une branche de remédiation non publiée.",
+      'Les notes sont du Markdown sous git : chaque changement a son historique.',
+    ] },
+    { titre: 'En cours de durcissement', zone: remediation, items: [
+      "Un enregistrement n'est confirmé qu'après relecture sur le disque de chaque note annoncée.",
+      'Chaque confirmation laisse un reçu, et les écritures passent par un journal.',
+      "Une session qui se termine alors que la ligne de commande est indisponible est mise en file et rattrapée, pas perdue.",
+      "Un seul état calculé répond « inconnu » plutôt que de deviner.",
+      "Installer, mettre à jour, revenir en arrière et désinstaller gardent chaque octet d'un dossier de notes existant.",
+    ] },
+  ]} />
+</Section>
+
+<Section
+  surtitre="OneMemory"
+  titre="Une mémoire, de l'expérience à la réponse."
+  chapo="Le chemin que suit un morceau de travail, étape par étape. Chaque étape dit ce qui en existe aujourd'hui. APPLY fait partie de TODAY comme capacité observée, mais elle reste très peu mesurée. Savoir si une mémoire retrouvée est appliquée de manière fiable et utile reste une question de recherche."
+>
+  <Emplacement id="ONEMEMORY_FINAL_ASSET" legende="Schéma de travail. Le visuel final de OneMemory est encore en revue de conception.">
+    <Echelle
+      etapes={[
+        { t: 'EXPERIENCE', d: 'Vous travaillez avec votre agent.', zone: { kind: 'today', label: "Aujourd'hui" } },
+        { t: 'CAPTURE', d: 'Le transcript est archivé à la fin de la session.', zone: { kind: 'today', label: "Aujourd'hui" } },
+        { t: 'SURVIVE', d: "La session survit à un plantage ou à une ligne de commande absente.", zone: { kind: 'remediation', label: "En partie aujourd'hui · durci en remédiation" } },
+        { t: 'UNDERSTAND', d: 'Un distillateur écrit un fait par note.', zone: { kind: 'today', label: "Aujourd'hui" } },
+        { t: 'PROVE', d: "Les nouvelles notes citent leur session d'origine ; chaque enregistrement laissera un reçu.", zone: { kind: 'remediation', label: "Source aujourd'hui · reçus en remédiation" } },
+        { t: 'REMEMBER', d: 'Les notes sont du Markdown sous git, sur votre disque.', zone: { kind: 'today', label: "Aujourd'hui" } },
+        { t: 'FIND', d: 'Deux ou trois notes reviennent quand vous demandez.', zone: { kind: 'today', label: "Aujourd'hui" } },
+        { t: 'APPLY', d: "L'agent se sert de la note dans sa réponse. Mesuré une fois, sur un seul dépôt.", zone: { kind: 'research', label: 'À peine mesuré' } },
+        { t: 'CONTINUE', d: 'La même mémoire vous suit vers un autre agent ou un autre modèle.', zone: { kind: 'direction', label: 'Direction' } },
+        { t: 'BEYOND', d: 'Brain, State, Library, Runtime : la direction plus bas.', zone: { kind: 'direction', label: 'Direction' } },
+      ]}
+      coupure={{ apres: 7, label: "AUJOURD'HUI S'ARRÊTE ICI" }}
+    />
+  </Emplacement>
+</Section>
+
+<Section
+  surtitre="La mémoire ne suffit pas"
+  titre="Retrouver une note, ce n'est pas s'en servir."
+  chapo="Chaque étape ci-dessous peut réussir pendant que la suivante échoue. Elles sont mesurées séparément ici, et celles qui ne le sont pas le disent."
+>
+  <Echelle
+    etapes={[{ t: 'STOCKÉ' }, { t: 'EXPOSÉ' }, { t: 'SÉLECTIONNÉ' }, { t: 'RETROUVÉ' }, { t: 'APPLIQUÉ' }, { t: 'UTILE, PROUVÉ' }]}
+    separateur="≠"
+    separateurLu="n'est pas la même chose que"
+  />
+  <Preuves large items={[
+    { valeur: '4,27 %', sens: 'des notes proposées automatiquement ont été ouvertes : 139 sur 3 256 en 30 jours. Depuis le 9 septembre, le rappel attend qu\'on le demande.' },
+    { valeur: '10/10 contre 0/10', sens: 'questions de test réussies avec le système complet, contre aucune sans rien. Un dépôt, un auteur, 12 août.' },
+    { valeur: 'À égalité avec BM25', sens: 'sur LongMemEval (26 septembre), qui ne mesure que la recherche : 96,8 % de rappel à 5, comme une simple recherche par mots-clés.' },
+  ]} />
+</Section>
+
+<Section
+  zone={direction}
+  surtitre="Direction · au-delà de Claude Code"
+  titre="Les modèles changent. Votre continuité ne devrait pas."
+  chapo="Aujourd'hui, la continuité tient d'une session et d'un projet à l'autre, avec Claude Code. La direction : qu'elle vous appartienne, plutôt qu'au modèle qui tourne à ce moment-là, et qu'elle survive à un changement d'agent, de modèle ou de fournisseur. Le schéma dit, fonction par fonction, ce qui en existe."
+>
+  <Continuite
+    centre={{ titre: 'Vous', texte: 'Ce que vous savez, où vous en êtes et comment vous travaillez, gardé en fichiers sur votre disque.' }}
+    agentsTitre="Les agents qui y lisent"
+    agents={[
+      { nom: 'Claude Code', zone: { kind: 'today', label: "Aujourd'hui" } },
+      { nom: 'Autres agents en ligne de commande', zone: { kind: 'today', label: "Sur demande aujourd'hui" } },
+      { nom: 'Le modèle de demain', zone: { kind: 'direction', label: 'Direction' } },
     ]}
+    fonctions={[
+      { aire: 'brain', nom: 'Brain', texte: 'Ce que vous savez, avez vécu et décidé.', zone: { kind: 'today', label: "En partie aujourd'hui : le dépôt de notes" } },
+      { aire: 'state', nom: 'State', texte: 'Où vous en êtes, vous ou un projet, en ce moment.', zone: { kind: 'today', label: "En partie aujourd'hui : les points de reprise" } },
+      { aire: 'library', nom: 'Library', texte: 'Comment vous travaillez : règles, méthodes, listes de contrôle, échecs connus.', zone: { kind: 'direction', label: 'Direction' } },
+      { aire: 'runtime', nom: 'Runtime', texte: "Ce qu'il faut mettre dans le contexte de l'agent du moment, et quand.", zone: { kind: 'today', label: "En partie aujourd'hui : le rappel dans Claude Code" } },
+      { aire: 'legacy', nom: 'Legacy', texte: "Ce que vous choisissez de transmettre, trié à la main. Préserver, pas simuler : rien ne parle en votre nom.", zone: { kind: 'research', label: 'Concept seulement' } },
+    ]}
+    legende="Un schéma de direction, pas l'architecture livrée. Chaque étiquette dit ce qui existe aujourd'hui."
   />
 </Section>
 
+<Enonce phrase="Le modèle n'est pas la mémoire.">
+  <p>Les modèles progressent et sont remplacés, et c'est une bonne nouvelle. La continuité appartient à l'utilisateur, pas au modèle qui tourne à ce moment-là : ce que vous avez compris avec l'un d'eux ne devrait pas avoir à être réappris par le suivant.</p>
+  <p>GreyMatter garde cette part hors de tout modèle, en simples fichiers que vous pouvez lire, déplacer et supprimer.</p>
+</Enonce>
+
+<Section
+  zone={research}
+  surtitre="Questions ouvertes"
+  titre="Ce qu'on ne sait pas encore."
+  chapo="Chaque hypothèse vient avec le test qui la trancherait. Aucune n'est une promesse."
+>
+  <Capacites items={[
+    { titre: 'La continuité accélère le développement', texte: "Une impression personnelle, pas une mesure. Elle n'est pas revendiquée ici.", badge: 'Test : les mêmes tâches, avec et sans, plusieurs personnes' },
+    { titre: 'Les notes retrouvées sont appliquées de manière fiable et utile', texte: "Un seul scénario A/B à ce jour, le 30 septembre.", badge: "Test : beaucoup de scénarios, notés à l'aveugle" },
+    { titre: "La continuité d'un agent à l'autre", texte: "Les autres agents en ligne de commande peuvent chercher dans les notes sur demande, sans la boucle de capture automatique.", badge: 'Test : un projet, deux agents, les mêmes questions' },
+    { titre: 'La consolidation', texte: 'Fusionner les notes qui disent la même chose, sans perdre leurs sources.', badge: 'Test : la qualité des réponses avant et après fusion' },
+    { titre: "L'oubli adaptatif", texte: "Laisser s'effacer les notes périmées au lieu de les empiler.", badge: 'Test : moins de notes, les mêmes réponses' },
+  ]} />
+</Section>
+
+<Section
+  surtitre="La réalité actuelle"
+  titre="Ce qu'il fait, et ce qu'il ne fait pas."
+>
+  <Colonnes colonnes={[
+    { titre: 'Il fait', zone: today, items: [
+      "Il transforme ce qui mérite d'être gardé d'une session Claude Code en notes Markdown reliées, sous git, sur votre disque.",
+      "Il retrouve deux ou trois notes utiles quand vous le demandez, depuis n'importe quel projet.",
+      "Il tient le moteur à part de vos notes ; les mises à jour demandent d'abord. Mise à jour et retour en arrière existent dans la v2.2.0 ; le durcissement du cycle de vie reste sur une branche de remédiation non publiée.",
+      'Il tourne sur macOS, avec une pastille dans la barre de menus et une application de carte.',
+    ] },
+    { titre: 'Il ne fait pas', zone: { kind: 'today', label: "Aujourd'hui · limites de la v2.2.0" }, items: [
+      'Tourner sur Linux ou Windows pour l’instant : quatre endroits supposent encore macOS.',
+      "Tenir vos sessions à l'écart de votre fournisseur de modèle : elles y sont traitées, y compris la distillation automatique de fin de session.",
+      "Rendre votre agent plus rapide ou plus malin : ce n'est pas revendiqué.",
+      'Vous simuler, ou parler en votre nom.',
+    ] },
+    { titre: "À l'étude", zone: research, items: [
+      'Si les notes retrouvées sont appliquées de manière fiable et utile.',
+      "La continuité d'un agent et d'un modèle à l'autre.",
+      "La consolidation et l'oubli adaptatif.",
+    ] },
+  ]} />
+</Section>
+
 <Installer
-  titre="Installer en deux commandes."
-  chapo="GreyMatter s'installe comme plugin Claude Code, puis cherche une nouvelle version à chaque session et vous demande avant de l'installer."
+  titre="S'installe en deux commandes."
+  chapo="GreyMatter s'installe comme une extension de Claude Code. Chaque session cherche une nouvelle version et demande avant de l'installer."
   lignes={['/plugin marketplace add Yuno15-bb/GreyMatter-engine', '/plugin install greymatter@greymatter']}
   copier="Copier"
   copie="Copié"
@@ -137,8 +295,21 @@ export const depot = 'https://github.com/Yuno15-bb/GreyMatter-engine';
     { label: 'Code source sur GitHub', url: depot, plein: true },
     { label: "Guide d'installation complet", url: `${depot}/blob/main/INSTALL.md` },
   ]}
-  note="Chaque version passe par la CI : installation, désinstallation et rejeu de toutes les migrations, deux fois, avec zéro note perdue exigée. Version publique : 2.1.1. La pastille de la barre de menus arrive dans la suivante, la 2.2."
+  note="Version publique : v2.2.0, 30 septembre 2026, macOS. Le travail de fiabilité marqué « en remédiation » vit sur une branche locale et n'est pas encore publié."
 />
+
+<Section surtitre="Questions" titre="Questions fréquentes.">
+  <Questions items={[
+    { q: "C'est une mémoire pour Claude Code ?", r: "Oui, aujourd'hui. GreyMatter est construit sur les hooks de Claude Code : il distille quand une session se termine et rappelle quand vous le demandez. C'est la partie qui est livrée." },
+    { q: "Est-ce que ça marche avec d'autres agents ?", r: "Sur demande : d'autres agents en ligne de commande peuvent chercher dans les mêmes notes, mais sans la boucle de capture automatique. La continuité d'un agent à l'autre est une direction, pas une fonction terminée." },
+    { q: 'Est-ce que tout reste en local ?', r: "Vos notes sont stockées en local, en Markdown sous git. Vos sessions, non : comme toute session Claude Code, elles sont traitées par votre fournisseur de modèle, y compris la distillation automatique qui tourne à la fin d'une session. GreyMatter ne crée ni compte GreyMatter ni copie hébergée de votre mémoire." },
+    { q: 'Qu’est-ce qui passe par le réseau ?', r: "Un git fetch des versions publiées, pour chercher les mises à jour ; la distillation de fin de session, qui passe par la ligne de commande de Claude Code et atteint donc votre fournisseur ; l'application de la carte, dont le code charge sa bibliothèque 3D depuis un CDN public ; et, seulement quand la maintenance a été arrêtée par la limite d'usage, une requête d'un mot envoyée à Anthropic avec votre connexion Claude Code, pour savoir si elle peut reprendre." },
+    { q: 'Et par rapport à Mem0, Zep ou claude-mem ?', r: "Ils traitent des problèmes voisins, souvent avec plus de portée. Sur le seul banc public de recherche lancé ici (LongMemEval, 26 septembre), GreyMatter fait jeu égal avec une simple recherche BM25 et reste proche de la recherche de claude-mem ; la mémoire complète de claude-mem, Mem0 et Zep n'ont pas été testés. Aucune supériorité n'est revendiquée." },
+    { q: 'Est-ce que mon agent sera plus rapide ou plus malin ?', r: "Ce n'est pas revendiqué. Il donne à votre agent des notes qu'il n'aurait pas sinon. Savoir si ça fait gagner du temps reste une question ouverte, listée plus haut dans la recherche." },
+    { q: 'À qui appartient la mémoire ?', r: "À vous. Les notes sont des fichiers sur votre disque, dans un dépôt git que vous contrôlez, lisibles sans GreyMatter. Aujourd'hui, cette continuité tient d'une session et d'un projet à l'autre avec Claude Code. Qu'elle appartienne à l'utilisateur plutôt qu'au modèle du moment, d'un agent et d'un fournisseur à l'autre, c'est la direction." },
+    { q: 'Comment le désinstaller ?', r: "Suivez le guide d'installation. La désinstallation doit retirer le moteur et laisser votre dossier de notes tranquille, mais ce n'est pas démontré sur la v2.2.0. Tant que le travail de durabilité n'est pas publié, gardez d'abord une copie de votre dossier de notes : c'est un simple dépôt git.", lien: { label: "Guide d'installation et de désinstallation ↗", url: `${depot}/blob/main/INSTALL.md` } },
+  ]} />
+</Section>
 
 <Fabrication items={[
   { terme: 'Rôle', valeur: frontmatter.role },

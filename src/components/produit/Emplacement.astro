@@ -1,0 +1,29 @@
+---
+/**
+ * Emplacement — une place réservée pour un visuel qui n'est pas encore tranché.
+ *
+ * Le visuel final se branche en donnant `src` + `poster` + dimensions : rien d'autre dans
+ * la page ne bouge. Tant qu'il manque, le contenu de repli (le slot) s'affiche, et la
+ * légende dit honnêtement que ce n'est pas le visuel final. L'attribut `data-emplacement`
+ * porte l'identifiant (ex. ONEMEMORY_FINAL_ASSET) pour qu'on le retrouve d'un grep.
+ */
+import Anim from '../figures/Anim.astro';
+interface Props {
+  id: string;
+  src?: string; poster?: string; largeur?: number; hauteur?: number; description?: string;
+  legende?: string;
+}
+const { id, src, poster, largeur, hauteur, description, legende } = Astro.props;
+const branche = Boolean(src && poster && largeur && hauteur && description);
+---
+<figure class="empl" data-emplacement={id} data-etat={branche ? 'branche' : 'repli'} data-apparait>
+  {branche
+    ? <Anim src={src!} poster={poster!} largeur={largeur!} hauteur={hauteur!} description={description!} />
+    : <slot />}
+  {legende && <figcaption class="empl__legende">{legende}</figcaption>}
+</figure>
+
+<style>
+  .empl { margin: 0; }
+  .empl__legende { margin: var(--e-16) 0 0; font-size: var(--t-legende); font-family: var(--font-mono); color: var(--p-doux); }
+</style>

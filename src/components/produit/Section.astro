@@ -1,10 +1,12 @@
 ---
-/** Section — un chapitre de la page : surtitre, titre, chapeau, puis son contenu. */
-interface Props { id?: string; surtitre?: string; titre: string; chapo?: string; }
-const { id, surtitre, titre, chapo } = Astro.props;
+/** Section — un chapitre de la page : zone éventuelle, surtitre, titre, chapeau, puis son contenu. */
+import Zone, { type ZoneKind } from './Zone.astro';
+interface Props { id?: string; zone?: { kind: ZoneKind; label: string }; surtitre?: string; titre: string; chapo?: string; }
+const { id, zone, surtitre, titre, chapo } = Astro.props;
 ---
 <section class="p-section produit__page" id={id}>
   <div class="p-section__tete" data-apparait>
+    {zone && <Zone kind={zone.kind} label={zone.label} />}
     {surtitre && <p class="p-surtitre">{surtitre}</p>}
     <h2 class="p-section__titre">{titre}</h2>
     {chapo && <p class="p-section__chapo">{chapo}</p>}

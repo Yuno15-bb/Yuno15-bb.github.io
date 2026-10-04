@@ -1,12 +1,12 @@
 ---
 titre: "GreyMatter"
-pitch: "Persistent memory for command-line agents: an installable engine, kept separate from your notes, that checks for updates every session. Published as open source."
+pitch: "Long-term memory across sessions and projects: your decisions, methods and mistakes, kept as notes on your disk and found again when you need them. Works with Claude Code today. Open source, Apache 2.0."
 audience: ["business"]
 contexte: "Personal project · open source"
 role: "Design, architecture, extraction, publication"
-stack: ["Python", "Bash", "Electron", "WebGL", "GitHub Actions", "Apache 2.0"]
+stack: ["Python", "Bash", "Swift", "WebGL", "GitHub Actions", "Apache 2.0"]
 annee: 2026
-resultat: "53 releases published under Apache 2.0, installable in one command — and a leak check that is allowed to block any publication."
+resultat: "54 releases under Apache 2.0; v2.2.0 published on 30 September 2026. The durability work marked “in remediation” lives on a local branch and is not released yet."
 cover: "/projects/gmtr-principes-mac-25-09.webp"
 coverEntier: true
 featured: false
@@ -21,7 +21,12 @@ import Preuves from '../../../components/produit/Preuves.astro';
 import Section from '../../../components/produit/Section.astro';
 import Moment from '../../../components/produit/Moment.astro';
 import Capacites from '../../../components/produit/Capacites.astro';
-import AvantApres from '../../../components/produit/AvantApres.astro';
+import Echelle from '../../../components/produit/Echelle.astro';
+import Colonnes from '../../../components/produit/Colonnes.astro';
+import Continuite from '../../../components/produit/Continuite.astro';
+import Enonce from '../../../components/produit/Enonce.astro';
+import Emplacement from '../../../components/produit/Emplacement.astro';
+import Questions from '../../../components/produit/Questions.astro';
 import Installer from '../../../components/produit/Installer.astro';
 import Fabrication from '../../../components/produit/Fabrication.astro';
 import Figure from '../../../components/Figure.astro';
@@ -30,107 +35,271 @@ import MacBureau from '../../../components/figures/MacBureau.astro';
 import Apercu from '../../../components/figures/Apercu.astro';
 
 export const depot = 'https://github.com/Yuno15-bb/GreyMatter-engine';
+export const today = { kind: 'today', label: 'Today · v2.2.0' };
+export const remediation = { kind: 'remediation', label: 'In remediation · local branch, not released' };
+export const direction = { kind: 'direction', label: 'Direction · not built yet' };
+export const research = { kind: 'research', label: 'Research · hypothesis' };
 
+{/* Acte 0 — l'ouverture. Le visuel est une boucle de 10 s coupée dans la vraie vidéo de la carte
+    (emplacement V1_HERO_MOTIF : un motif conceptuel pourra la remplacer, voir 04-VIDEO-ASSET-AUDIT). */}
 <Ouverture
   logo={{ src: '/projects/gmtr-icone-22-09.png', alt: "GreyMatter app icon" }}
-  annonce="V2 released"
-  reperes={['Open source', 'macOS']}
-  titre="Persistent memory for CLI agents."
-  chapo="GreyMatter turns every session into linked Markdown notes, versioned with git, that your agent finds again from one session to the next. Built on and for Claude Code, and it also works in other agents' environments, on demand."
+  annonce="Long-term memory infrastructure"
+  reperes={['GreyMatter v2.2.0', 'macOS']}
+  titre="Find what you already decided, learned or tried."
+  chapo="GreyMatter keeps your decisions, methods, mistakes and experience as notes on your own disk, so they can be found again from a later session or another project. It works with Claude Code today, and is built toward a memory that stays yours, whichever model you use."
   actions={[
-    { label: 'View on GitHub', url: depot, plein: true },
-    { label: 'Install', url: '#installer' },
+    { label: 'Explore how it works', url: '#how', plein: true },
+    { label: 'View on GitHub', url: depot },
+    { label: 'Read the technical documentation', url: `${depot}/tree/main/docs` },
   ]}
   pile={frontmatter.stack}
   pileTitre="Stack"
-  legende="The map: every dot is a note, grouped by region. Click a region to expand it, a note to read its text and links. Demo filmed on a sample repository at real density, with no names."
+  legende="A real recording, not a mock-up: the map app on a test repository of 792 made-up notes. Every dot is a note; a hovered note lights up its links."
 >
   <MacBureau
-    src="/projects/gmtr-carte-28-09.mp4"
-    poster="/projects/gmtr-carte-28-09.webp"
-    description="A MacBook Pro at night: a lake under the stars, the menu bar along the top. A small glass window assembles the GMTR logo, then asks for an access code. The map opens: 792 notes in 21 regions, each a cluster with its number of notes. We enter principles, which unfolds into a sphere; two notes are hovered and their preview appears on the right. A search for “cache” lists its notes, and one opens. A click on the logo returns to the whole map; we enter field-app and open a note. Back again, the GRAPH view spreads the notes in volume by meaning: the cloud turns, we move in, and a hovered note lights up its links. Along the bottom, all the time: the regions by size, the log of what is read and written, and the code being written."
+    src="/projects/gmtr-graphe-boucle-04-10.mp4"
+    poster="/projects/gmtr-graphe-boucle-04-10.webp"
+    description="The GreyMatter map window on a Mac at night. The GRAPH view spreads 792 test notes in volume, grouped by region, such as memory-engine, field-app and principles. The cloud turns slowly and a hovered note lights up its links. Along the bottom: the regions by size, the log of what is read and written, and the code being written. Ten seconds, looping, no sound."
   />
 </Ouverture>
 
-<Preuves items={[
-  { valeur: '53 releases', sens: 'published under the Apache 2.0 licence, on a public repository.' },
-  { valeur: '2.4 ms', sens: 'per search across a thousand notes, on a synthetic bench.' },
-  { valeur: '100% local', sens: 'no account, no server: files on your machine.' },
-  { valeur: '21 markers', sens: 'checked for leaks before every release. A single hit blocks it.' },
+<Preuves large items={[
+  { valeur: 'v2.2.0', sens: 'the current public release, 30 September 2026, open source under the Apache 2.0 licence.' },
+  { valeur: '54 releases', sens: 'published on the public repository.' },
+  { valeur: 'Markdown + git', sens: 'your notes are plain files on your disk, with their full history.' },
+  { valeur: '2.4 ms', sens: 'per search across 1,000 notes, on a synthetic bench (27 September).' },
 ]} />
 
+{/* Acte I — le problème. */}
 <Section
-  surtitre="Interfaces"
-  titre="Two views on your memory."
-  chapo="Everything else is Markdown: you read it, edit it and version it like code."
+  surtitre="The problem"
+  titre="A new session does not carry forward what the last one learned."
+  chapo="Your rules and files are still there. What was decided, tried and learned along the way is not, unless someone writes it down."
 >
-  <Moment surtitre="Launch" titre="The map rebuilds from your files.">
-    <p slot="texte">The logo assembles while the notes load. The map is recomputed on every launch, so it always reflects the actual state of the repository.</p>
-    <MacBureau
-      src="/projects/gmtr-ouverture-24-09.mp4"
-      poster="/projects/gmtr-ouverture-24-09.webp"
-      description="A Mac desktop at sunset. A small glass window appears in the middle; three white bars stack inside it, then turn into the GMTR logo, and a loading bar fills underneath."
-    />
-  </Moment>
-  <Moment surtitre="Menu bar" titre="Watch your agents work, live." badge="V2.2 · soon">
-    <p slot="texte">Two real Claude Code sessions, with the pill above them. What the first one learns, Narcissus files as a note; the second finds it before Claude answers. Each agent shows up under the pill in its own colour. At idle it uses 4% of one CPU core.</p>
+  <Capacites items={[
+    { titre: 'Monday', texte: 'You and your agent work out why the cache breaks, and decide how to fix it. It takes an hour, and the answer is good.' },
+    { titre: 'Thursday', texte: 'A new session. You explain the cache and the decision again before you can move on.' },
+    { titre: 'Next month', texte: 'Another project hits the same problem. The answer exists, in an old session nobody will reopen, so the work is done twice.' },
+  ]} />
+</Section>
+
+{/* Acte I bis — à quoi ça sert. Trois objectifs, pas des gains mesurés. */}
+<Section
+  surtitre="What it is for"
+  titre="Preserve, retrieve, reuse."
+  chapo="Decisions, methods, mistakes, experiences and accumulated knowledge, kept over time. Three goals follow from that: goals, not measured gains."
+>
+  <Echelle
+    etapes={[{ t: 'PRESERVE' }, { t: 'RETRIEVE' }, { t: 'REUSE' }]}
+    separateur="→"
+    separateurLu="then"
+  />
+  <Capacites items={[
+    { titre: 'Less re-contextualization', texte: 'Not rebuilding the whole context of work you have already done.' },
+    { titre: 'Less repetition', texte: 'Not redoing a reasoning, a search, a decision or an exploration that was already carried out.' },
+    { titre: 'Past experience, when it is relevant', texte: 'Finding a past experience again when it matters for the work in front of you.' },
+  ]} />
+</Section>
+
+{/* Acte II — ce qui existe aujourd'hui. */}
+<Section
+  id="how"
+  zone={today}
+  surtitre="How it works today"
+  titre="Today, it works with Claude Code."
+  chapo="GreyMatter can turn what is worth retaining from a Claude Code session into linked Markdown notes, versioned with Git on your disk."
+>
+  <Moment surtitre="Menu bar · in v2.2.0" titre="Watch a note travel from one session to the next.">
+    <p slot="texte">Two real Claude Code sessions, with the pill above them. What the first session works out is distilled into a note and filed; the second gets it back before Claude answers. Each agent lights up under the pill in its own colour.</p>
+    <p slot="texte">Filmed with automatic recall switched on (<code>BRAIN_RECALL_AUTO=1</code>). By default, recall waits until you ask: <code>?brain</code>, <code>brain recall</code>, or “search my notes”.</p>
     <Apercu
       src="/projects/gmtr-pastille-29-09.mp4"
       poster="/projects/gmtr-pastille-29-09.webp"
       largeur={1920}
       hauteur={1080}
-      description="A Mac at night: a Claude Code session in a large terminal, and the GreyMatter pill open in the menu bar above it. The first session teaches a fact about the shop's code, then closes; Narcissus turns it into a note and files it. The second session asks about cart prices and gets the note back before Claude answers. Sulaco checks the note's links, then Torrens saves everything to git; the orb and the steps under the pill change colour with each agent. A caption at the bottom says what is happening. Sped up ×1.5, test data."
+      description="A Mac at night: a Claude Code session in a large terminal, and the GreyMatter pill open in the menu bar above it. The first session teaches a fact about a sample shop's code, then closes; Narcissus turns it into a note and files it. The second session asks about cart prices and the note comes back before Claude answers, because automatic recall was switched on for this recording; by default it waits to be asked. Sulaco checks the note's links, then Torrens saves everything to git; the steps under the pill change colour with each agent. Sped up ×1.5, test data."
     />
   </Moment>
-</Section>
-
-<Section
-  surtitre="Features"
-  titre="Stop re-explaining things to your agent."
-  chapo="Claude Code starts from zero every session. GreyMatter keeps what was learned and makes it available across all your projects."
->
   <Capacites items={[
-    { titre: 'Distillation', texte: 'At the end of a session, the transcript is split into notes: one fact per note, with its source and confidence level.' },
-    { titre: 'Search on demand', texte: 'A keyword, a sentence or brain recall: the relevant notes land in context. Nothing gets in unless you asked for it.' },
-    { titre: 'Notes linked across projects', texte: 'A lesson learned on one project is available in every other. The bigger the repository, the sharper the answers.' },
-    { titre: 'Four agents, eight missions', texte: 'Distil, file, challenge, link, archive, repair, watch the machine, synthesise. Each agent can only write to its own zone.' },
+    { titre: 'Distillation at session end', texte: 'When a session closes, its transcript is archived. If it ran to 20 messages or more, a distiller keeps what is worth retaining: new notes, one fact each, with their source and a confidence level, or updates to existing ones.' },
+    { titre: 'Recall on request', texte: 'Type ?brain, brain recall or “search my notes”: two or three relevant notes are pointed to in context. By default, no note is injected unless you ask; a session opens with at most four resume points found in your notes.' },
+    { titre: 'One memory for every project', texte: 'Notes live in a shared memory repository, so relevant past memory can be searched again from another project. Links between notes can be followed by hand.' },
+    { titre: 'Four agents, eight missions', texte: 'Distil, file, challenge, link, archive, repair, watch the machine, synthesise: four agents share these eight jobs.' },
     { titre: 'Freshness review', texte: 'A note that was never re-checked enters a review queue, dated from the git history.' },
-    { titre: 'Updates with rollback', texte: 'Every session looks for a new version, and your agent asks you before installing it. brain update --rollback returns to the previous one. Your notes are never modified.' },
+    { titre: 'Updates that ask first', texte: 'Each session checks for a new engine version and your agent asks before installing it. brain update --rollback returns to the previous one.' },
   ]} />
-</Section>
-
-<Section
-  surtitre="Architecture"
-  titre="Built on Claude Code hooks."
-  chapo="No account, no remote service: every step fires on a session event."
->
   <Figure>
     <Flow etapes={[
-      { t: 'The repository', d: 'Markdown files versioned with git: notes, map, state.' },
-      { t: 'On demand', d: 'A lexical search selects the relevant notes and injects them into the conversation.' },
+      { t: 'Your notes', d: 'Markdown files versioned with git, in their own folder, apart from the engine.' },
+      { t: 'On request', d: 'A lexical search picks two or three relevant notes, from any project, and points the conversation to them.' },
       { t: 'During the session', d: 'Every file read or written is logged.' },
-      { t: 'Session end', d: 'The transcript is archived, distilled into notes, then filed. A maintenance agent only starts if its sensor crosses a threshold, one per pass.', porte: true },
+      { t: 'Session end', d: "The transcript is archived. What is worth retaining is distilled into notes through Claude Code's own command line, filed, then committed to git.", porte: true },
     ]} />
   </Figure>
 </Section>
 
+{/* Acte II bis — les quatre piliers techniques publics. */}
 <Section
-  surtitre="Product decisions"
-  titre="Two features, revisited after measuring."
-  chapo="If a feature isn't used, it goes, even when it was the original idea."
+  surtitre="What the project works on"
+  titre="Durability, provenance, retrieval, context selection."
+  chapo="The current work is on four things. Each one says where it stands."
 >
-  <AvantApres
-    libelles={{ avant: 'Before', apres: 'After' }}
-    items={[
-      { titre: 'Automatic injection', avant: '4%', avantSens: 'of the notes injected unasked were actually opened: 139 out of 3,256, over 30 days.', apres: 'On demand', apresSens: 'Notes still arrive, when asked for: with them, the agent got 10 out of 10 test questions right. One setting restores automatic sending.' },
-      { titre: 'Pill at idle', avant: '28% + 29%', avantSens: 'of one CPU core: the pill, then the macOS process that draws the screen. Every frame was paid for twice.', apres: '4% + 20%', apresSens: 'Each area animates at the rate of what actually moves, and nothing renders while the window is hidden.' },
-    ]}
+  <Capacites items={[
+    { titre: 'Durability', texte: 'Nothing captured should be lost: not to a crash, an update or an uninstall.', badge: 'Being hardened · local branch, below' },
+    { titre: 'Provenance', texte: 'Each new note is meant to say which session it came from, with an excerpt. Older notes are not rewritten, so not all of them do.', badge: 'Today, for new notes' },
+    { titre: 'Retrieval', texte: 'The right notes come back when you ask, from any project.', badge: 'Today · measured below' },
+    { titre: 'Context selection', texte: 'What enters the agent’s context, and when. Notes offered on their own were rarely opened, so recall now waits to be asked.', badge: 'Today on request · the rest is research' },
+  ]} />
+</Section>
+
+{/* Acte III — la durabilité d'abord. Colonne de gauche : publié. Colonne de droite : branche locale. */}
+<Section
+  surtitre="Durability before intelligence"
+  titre="First, nothing gets lost."
+  chapo="A memory that quietly drops a session is worse than none, because you trust it. So the order of the work is fixed, and each step waits for the one before it."
+>
+  <Echelle
+    etapes={[{ t: 'DURABILITY' }, { t: 'TRUTHFUL STATE' }, { t: 'RETRIEVAL' }, { t: 'INTELLIGENCE' }, { t: 'MAGIC' }]}
+    separateur=">"
+    separateurLu="comes before"
   />
+  <Colonnes colonnes={[
+    { titre: 'Published', zone: today, items: [
+      'Engine and notes live in separate folders.',
+      'Updates ask before installing. v2.2.0 includes update and rollback mechanisms, while lifecycle hardening remains on an unreleased remediation branch.',
+      'Notes are plain Markdown under git: every change has a history.',
+    ] },
+    { titre: 'Being hardened', zone: remediation, items: [
+      'A save is acknowledged only after every declared note has been read back from disk.',
+      'Each acknowledgment leaves a receipt, and writes go through a journal.',
+      'A session that ends while the command line is unavailable is queued and caught up, not dropped.',
+      'One derived state says “unknown” rather than guess.',
+      'Install, update, rollback and uninstall keep every byte of an existing note folder.',
+    ] },
+  ]} />
+</Section>
+
+{/* Acte IV — OneMemory. Le visuel final n'est pas tranché : l'emplacement garde sa place. */}
+<Section
+  surtitre="OneMemory"
+  titre="One memory, from experience to answer."
+  chapo="The path a piece of work follows, step by step. Each step says how much of it exists today. APPLY is inside TODAY as an observed capability, but it is barely measured. Whether retrieved memory is applied reliably and usefully remains a research question."
+>
+  <Emplacement id="ONEMEMORY_FINAL_ASSET" legende="Working diagram. The final OneMemory visual is still in design review.">
+    <Echelle
+      etapes={[
+        { t: 'EXPERIENCE', d: 'You work with your agent.', zone: { kind: 'today', label: 'Today' } },
+        { t: 'CAPTURE', d: 'The transcript is archived when the session ends.', zone: { kind: 'today', label: 'Today' } },
+        { t: 'SURVIVE', d: 'The session outlives a crash or a missing command line.', zone: { kind: 'remediation', label: 'Partly today · hardened in remediation' } },
+        { t: 'UNDERSTAND', d: 'A distiller writes one fact per note.', zone: { kind: 'today', label: 'Today' } },
+        { t: 'PROVE', d: 'New notes cite the session they came from; each save will leave a receipt.', zone: { kind: 'remediation', label: 'Source today · receipts in remediation' } },
+        { t: 'REMEMBER', d: 'Notes are Markdown under git, on your disk.', zone: { kind: 'today', label: 'Today' } },
+        { t: 'FIND', d: 'Two or three notes come back when you ask.', zone: { kind: 'today', label: 'Today' } },
+        { t: 'APPLY', d: 'The agent uses the note in its answer. Measured once, on one repository.', zone: { kind: 'research', label: 'Barely measured' } },
+        { t: 'CONTINUE', d: 'The same memory follows you to another agent or model.', zone: { kind: 'direction', label: 'Direction' } },
+        { t: 'BEYOND', d: 'Brain, State, Library, Runtime: the direction below.', zone: { kind: 'direction', label: 'Direction' } },
+      ]}
+      coupure={{ apres: 7, label: 'TODAY ENDS HERE' }}
+    />
+  </Emplacement>
+</Section>
+
+{/* Acte V — la mémoire ne suffit pas. */}
+<Section
+  surtitre="Memory is not enough"
+  titre="Finding a note is not the same as using it."
+  chapo="Each step below can succeed while the next one fails. They are measured separately here, and the ones that are not measured say so."
+>
+  <Echelle
+    etapes={[{ t: 'STORED' }, { t: 'EXPOSED' }, { t: 'SELECTED' }, { t: 'RETRIEVED' }, { t: 'APPLIED' }, { t: 'PROVEN USEFUL' }]}
+    separateur="≠"
+    separateurLu="is not the same as"
+  />
+  <Preuves large items={[
+    { valeur: '4.27%', sens: 'of the notes offered automatically were opened: 139 of 3,256 over 30 days. Since 9 September, recall waits to be asked.' },
+    { valeur: '10/10 vs 0/10', sens: 'test questions answered with the full system, against none with nothing. One repository, one author, 12 August.' },
+    { valeur: 'Tied with BM25', sens: 'on LongMemEval (26 September), which measures retrieval only: 96.8% recall@5, the same as plain keyword search.' },
+  ]} />
+</Section>
+
+{/* Acte VI — la direction. Rien ici n'est présenté comme livré : chaque fonction porte sa zone. */}
+<Section
+  zone={direction}
+  surtitre="Direction · beyond Claude Code"
+  titre="Models change. Your continuity shouldn't."
+  chapo="Today, the continuity holds across sessions and projects, with Claude Code. The direction is for it to belong to you rather than to whichever model happens to be running, and to survive a change of agent, model or provider. The diagram says, function by function, how much of that exists."
+>
+  <Continuite
+    centre={{ titre: 'You', texte: 'What you know, where you stand and how you work, kept as files on your disk.' }}
+    agentsTitre="Agents that read from it"
+    agents={[
+      { nom: 'Claude Code', zone: { kind: 'today', label: 'Today' } },
+      { nom: 'Other CLI agents', zone: { kind: 'today', label: 'On request today' } },
+      { nom: "Tomorrow's model", zone: { kind: 'direction', label: 'Direction' } },
+    ]}
+    fonctions={[
+      { aire: 'brain', nom: 'Brain', texte: 'What you know, lived through and decided.', zone: { kind: 'today', label: 'Partly today: the note repository' } },
+      { aire: 'state', nom: 'State', texte: 'Where you, or a project, stand right now.', zone: { kind: 'today', label: 'Partly today: resume points' } },
+      { aire: 'library', nom: 'Library', texte: 'How you work: rules, methods, checklists, known failures.', zone: { kind: 'direction', label: 'Direction' } },
+      { aire: 'runtime', nom: 'Runtime', texte: "What to put in the current agent's context, and when.", zone: { kind: 'today', label: 'Partly today: recall in Claude Code' } },
+      { aire: 'legacy', nom: 'Legacy', texte: 'What you choose to pass on, curated by hand. Preservation, not simulation: nothing speaks in your name.', zone: { kind: 'research', label: 'Concept only' } },
+    ]}
+    legende="A direction diagram, not the shipped architecture. Each label says what exists today."
+  />
+</Section>
+
+{/* Acte VII — le modèle n'est pas la mémoire. Neutre envers les fournisseurs. */}
+<Enonce phrase="The model is not the memory.">
+  <p>Models improve and get replaced, and that is good news. The continuity belongs to the user, not to whichever model happens to be running: what you worked out with one of them should not have to be relearned by the next.</p>
+  <p>GreyMatter keeps that part outside any model, as plain files you can read, move and delete.</p>
+</Enonce>
+
+{/* Acte VIII — la recherche. Chaque hypothèse porte le test qui la trancherait. */}
+<Section
+  zone={research}
+  surtitre="Open questions"
+  titre="What is not known yet."
+  chapo="Each hypothesis comes with the test that would settle it. None of them is a claim."
+>
+  <Capacites items={[
+    { titre: 'Continuity speeds up development', texte: 'A personal impression, not a measurement. It is not claimed here.', badge: 'Test: the same tasks, with and without, several people' },
+    { titre: 'Retrieved notes are applied reliably and usefully', texte: 'One A/B scenario so far, on 30 September.', badge: 'Test: many scenarios, scored blind' },
+    { titre: 'Continuity across agents', texte: 'Other CLI agents can search the notes on request, without the automatic capture loop.', badge: 'Test: one project, two agents, the same questions' },
+    { titre: 'Consolidation', texte: 'Merging notes that say the same thing, without losing their sources.', badge: 'Test: answer quality before and after merging' },
+    { titre: 'Adaptive forgetting', texte: 'Letting stale notes fade instead of piling up.', badge: 'Test: fewer notes, the same answers' },
+  ]} />
+</Section>
+
+{/* Acte IX — la réalité actuelle, puis l'installation. */}
+<Section
+  surtitre="Current reality"
+  titre="What it does, and what it does not."
+>
+  <Colonnes colonnes={[
+    { titre: 'Does', zone: today, items: [
+      'Turns what is worth retaining from a Claude Code session into linked Markdown notes, under git, on your disk.',
+      'Finds two or three relevant notes when you ask, from any project.',
+      'Keeps the engine apart from your notes; updates ask first. Update and rollback exist in v2.2.0; lifecycle hardening remains on an unreleased remediation branch.',
+      'Runs on macOS, with a menu bar pill and a map app.',
+    ] },
+    { titre: 'Does not', zone: { kind: 'today', label: 'Today · limits of v2.2.0' }, items: [
+      'Run on Linux or Windows yet: four places still assume macOS.',
+      'Keep your sessions away from your model provider: they are processed there, including the automatic end-of-session distillation.',
+      'Make your agent faster or smarter: that is not claimed.',
+      'Simulate you, or speak in your name.',
+    ] },
+    { titre: 'Being researched', zone: research, items: [
+      'Whether retrieved notes are applied reliably and usefully.',
+      'Continuity across agents and models.',
+      'Consolidation and adaptive forgetting.',
+    ] },
+  ]} />
 </Section>
 
 <Installer
   titre="Install in two commands."
-  chapo="GreyMatter installs as a Claude Code plugin, then checks for a new version every session and asks before installing it."
+  chapo="GreyMatter installs as a Claude Code plugin. Every session checks for a new version and asks before installing it."
   lignes={['/plugin marketplace add Yuno15-bb/GreyMatter-engine', '/plugin install greymatter@greymatter']}
   copier="Copy"
   copie="Copied"
@@ -138,8 +307,21 @@ export const depot = 'https://github.com/Yuno15-bb/GreyMatter-engine';
     { label: 'Source code on GitHub', url: depot, plein: true },
     { label: 'Full install guide', url: `${depot}/blob/main/INSTALL.md` },
   ]}
-  note="Every release goes through CI: install, uninstall and a replay of every migration, twice, with zero lost notes required. Public version: 2.1.1. The menu bar pill ships in the next one, 2.2."
+  note="Public version: v2.2.0, 30 September 2026, macOS. The durability work marked “in remediation” lives on a local branch and is not released yet."
 />
+
+<Section surtitre="Questions" titre="Frequently asked.">
+  <Questions items={[
+    { q: 'Is this memory for Claude Code?', r: 'Yes, today. GreyMatter is built on Claude Code hooks: it distils when a session ends and recalls when you ask. That is the part that ships.' },
+    { q: 'Does it work with other agents?', r: 'On request: other CLI agents can search the same notes, but without the automatic capture loop. Continuity across agents is a direction, not a finished feature.' },
+    { q: 'Is everything local?', r: 'Your notes are stored locally, as Markdown under git. Your sessions are not: like any Claude Code session, they are processed by your model provider, and that includes the automatic distillation that runs when a session ends. GreyMatter does not create a GreyMatter account or a hosted copy of your memory.' },
+    { q: 'What goes over the network?', r: "A git fetch of the published versions, to check for updates; the end-of-session distillation, which goes through Claude Code's command line and so reaches your provider; the map app, whose code loads its 3D library from a public CDN; and, only after maintenance was stopped by the usage limit, a one-word request to Anthropic, sent with your Claude Code login, to see whether it can resume." },
+    { q: 'How does it compare with Mem0, Zep or claude-mem?', r: "They tackle related problems, often with more reach. On the one public retrieval benchmark run here (LongMemEval, 26 September), GreyMatter tied plain BM25 keyword search and scored close to claude-mem's search; claude-mem's full memory, Mem0 and Zep were not tested. No superiority is claimed." },
+    { q: 'Will it make my agent faster or smarter?', r: 'That is not claimed. It gives your agent notes it would not otherwise have. Whether that saves time is an open question, listed under research above.' },
+    { q: 'Who does the memory belong to?', r: 'To you. Notes are files on your disk, in a git repository you control, readable without GreyMatter. Today that continuity holds across sessions and projects with Claude Code. Making it belong to the user rather than to whichever model is running, across agents and providers, is the direction.' },
+    { q: 'How do I uninstall it?', r: 'Follow the install guide. Uninstalling is meant to remove the engine and leave your notes folder alone, but that has not been demonstrated on v2.2.0. Until the durability work ships, keep a copy of your notes folder first: it is a plain git repository.', lien: { label: 'Install and uninstall guide ↗', url: `${depot}/blob/main/INSTALL.md` } },
+  ]} />
+</Section>
 
 <Fabrication items={[
   { terme: 'Role', valeur: frontmatter.role },

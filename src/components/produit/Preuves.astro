@@ -4,10 +4,15 @@
  * un nombre seul ne dit pas ce qu'il prouve. Modèle observé : la ligne « OPEN SOURCE ·
  * 2K+ STARS · 57K DOWNLOADS/MO » de Basic Memory, en plus lisible.
  */
-interface Props { items: { valeur: string; sens: string }[]; }
-const { items } = Astro.props;
+interface Props {
+  items: { valeur: string; sens: string }[];
+  /** Phrases longues (GreyMatter, 04/10) : la mesure de 26 signes, faite pour une demi-ligne,
+      tombait à 27 signes par ligne au téléphone, sous le plancher de 30 du contrôle. */
+  large?: boolean;
+}
+const { items, large = false } = Astro.props;
 ---
-<dl class="preuves produit__page" data-apparait>
+<dl class:list={['preuves produit__page', large && 'preuves--large']} data-apparait>
   {items.map((p) => (
     <div class="preuves__item">
       <dt class="preuves__valeur">{p.valeur}</dt>
@@ -29,4 +34,5 @@ const { items } = Astro.props;
     color: var(--p-texte);
   }
   .preuves__sens { margin: var(--e-8) 0 0; font-size: var(--t-petit); color: var(--p-doux); max-width: 26ch; }
+  .preuves--large .preuves__sens { max-width: 40ch; }
 </style>
