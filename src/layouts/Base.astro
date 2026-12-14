@@ -47,6 +47,32 @@ const contactHref = `/${lang}/#contact`;
         posé AVANT le premier affichage, sinon la page s'afficherait une image dans le ton
         par défaut puis basculerait. Le choix vaut pour toutes les pages produit. */}
     {produit && <script is:inline>try{var t=localStorage.getItem('produit-ton');if(t==='nuit'||t==='jour')document.documentElement.dataset.produit=t}catch(e){}</script>}
+    {/* Compteur de visites maison (dossier compteur/, Dylan 14/12 : « on ne peut pas le
+        construire nous meme ? »). La page dit qu'elle est vue, puis envoie le temps passé à
+        l'écran : il ne court qu'onglet visible et s'arrête après 2 min sans geste. Aucun
+        cookie ; le numéro de visite vit dans l'onglet et meurt avec lui (exemption CNIL).
+        `?moi` sur n'importe quelle page cesse de compter ce navigateur, `?moi=0` le rétablit. */}
+    <script is:inline>
+    (function(){
+    var U='https://compteur.yuno15.workers.dev/m',L=12e4,q=location.search,ls;
+    try{ls=localStorage;if(/[?&]moi=0(&|$)/.test(q)){ls.removeItem('compteur-moi');alert('Ce navigateur est de nouveau compté.')}else if(/[?&]moi(=1)?(&|$)/.test(q)&&!ls.getItem('compteur-moi')){ls.setItem('compteur-moi','1');alert('Ce navigateur ne sera plus compté.')}if(ls.getItem('compteur-moi'))return}catch(e){}
+    if(navigator.webdriver)return;
+    function n(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36)}
+    var s;try{s=sessionStorage.getItem('compteur-visite');if(!s){s=n();sessionStorage.setItem('compteur-visite',s)}}catch(e){s=n()}
+    var id=n(),r='',vu=0,deb=null,der=0,envoye=-1;
+    try{var h=document.referrer&&new URL(document.referrer).hostname;if(h&&h!==location.hostname)r=h}catch(e){}
+    function ferme(t){if(deb!==null){vu+=Math.max(0,Math.min(t,der+L)-deb);deb=null}}
+    function actif(){if(document.visibilityState!=='visible')return;var t=Date.now();if(deb!==null&&t-der>L)ferme(t);if(deb===null)deb=t;der=t}
+    function total(){return vu+(deb===null?0:Math.max(0,Math.min(Date.now(),der+L)-deb))}
+    function envoi(){var ms=total();if(ms===envoye)return;envoye=ms;var b=JSON.stringify({id:id,s:s,p:location.pathname,r:r,w:screen.width,ms:ms});try{if(navigator.sendBeacon&&navigator.sendBeacon(U,b))return}catch(e){}try{fetch(U,{method:'POST',body:b,keepalive:true,mode:'no-cors'})}catch(e){}}
+    ['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(function(e){addEventListener(e,actif,{passive:true,capture:true})});
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){ferme(Date.now());envoi()}else actif()});
+    addEventListener('pagehide',function(){ferme(Date.now());envoi()});
+    addEventListener('pageshow',function(e){if(e.persisted)actif()});
+    setInterval(function(){if(deb!==null)envoi()},2e4);
+    actif();envoi();
+    })();
+    </script>
   </head>
   <body>
     {/* Le champ d'étoiles a été RETIRÉ le 2026-09-07 : le fond animé le remplace,
@@ -114,7 +140,8 @@ const contactHref = `/${lang}/#contact`;
 
     <footer class="container site-foot eyebrow">
       <span>© {new Date().getFullYear()} Elliass Peellaert · Yuno15</span>
-      <span>{produit && !fond ? 'Astro · Inter' : 'Astro · Inter · champ animé'}</span>
+      {/* Information exigée par la CNIL pour un compteur sans bandeau : dire qu'il existe. */}
+      <span>{produit && !fond ? 'Astro · Inter' : 'Astro · Inter · champ animé'} · {lang === 'fr' ? 'visites comptées sans cookie, de façon anonyme' : 'anonymous visit count, no cookies'}</span>
     </footer>
 
     <style>

@@ -1,0 +1,22 @@
+# Compteur de visites du portfolio : un petit programme chez Cloudflare (Worker) et sa base
+# (D1). Les pages du site lui envoient chaque passage ; il les range et montre les chiffres
+# sur une page privée. Déployer : `wrangler deploy` depuis ce dossier.
+name = "compteur"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-compteur"
+database_id = "4b2f9485-881b-4116-961f-93ec9cbaa49e"
+
+# Chaque nuit à 3 h 17 (UTC) : effacement des passages de plus de 25 mois (limite CNIL).
+[triggers]
+crons = ["17 3 * * *"]
+
+[vars]
+# Seules ces adresses peuvent envoyer un passage. Le mot de passe du tableau n'est PAS ici :
+# il vit dans les secrets du Worker (`wrangler secret put MOT_DE_PASSE`) et dans le
+# trousseau du Mac, entrée « Portfolio — tableau du compteur ».
+ORIGINES = "https://peellaertech.com,https://www.peellaertech.com"
